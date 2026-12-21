@@ -1,0 +1,49 @@
+name: Uppdatera Seniornytt
+on:
+  schedule:
+    - cron: '17 5 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: seniornytt-pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Restore previous articles
+        uses: actions/cache/restore@v4
+        with:
+          path: data/articles.json
+          key: seniornytt-articles-${{ github.run_id }}
+          restore-keys: |
+            seniornytt-articles-
+      - name: Fetch and build
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-2.5-flash' }}
+        run: python -m src.main
+      - name: Save article history
+        uses: actions/cache/save@v4
+        with:
+          path: data/articles.json
+          key: seniornytt-articles-${{ github.run_id }}
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: docs
+      - name: Publish
+        id: deploy
+        uses: actions/deploy-pages@v4
