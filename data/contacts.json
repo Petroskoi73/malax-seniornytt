@@ -1,0 +1,87 @@
+[
+  {
+    "id": "care-booking",
+    "name": "Tidsbokning till läkare och sjukskötare",
+    "phone": "06 218 9000",
+    "hours": "Mån–tors 8–15, fre 8–14",
+    "description": "Bedömning av vårdbehov och bokning av mottagningstid vid behov.",
+    "category": "Boka vård",
+    "priority": 1,
+    "source": "https://osterbottensvalfard.fi/om-oss/kontaktuppgifter/servicenummer/",
+    "checked_at": "2026-12-23",
+    "seasonal": false
+  },
+  {
+    "id": "senior-line",
+    "name": "Seniorlinjen (65+)",
+    "phone": "06 218 9800",
+    "hours": "Mån–tors 8–15, fre 8–14",
+    "description": "Vårdrådgivning och bedömning av hälsotillstånd för personer över 65 år.",
+    "category": "Hjälp och rådgivning",
+    "priority": 2,
+    "source": "https://osterbottensvalfard.fi/om-oss/kontaktuppgifter/servicenummer/",
+    "checked_at": "2026-12-23",
+    "seasonal": false
+  },
+  {
+    "id": "seasonal-vaccination-2026",
+    "name": "Influensa- och coronavaccinationer, Malax",
+    "phone": "06 218 4275",
+    "hours": "Tis och tors 9–11 (hösten 2026)",
+    "description": "Särskild tidsbokning för säsongsvaccinationer i Malax, Korsnäs, Korsholm och Vörå. Kontrollera numret inför nästa säsong.",
+    "category": "Vaccinationer",
+    "priority": 3,
+    "source": "https://osterbottensvalfard.fi/tidsbokningen-for-sasongsvaccinationerna-oppnas-mandagen-den-28-september/",
+    "checked_at": "2026-12-23",
+    "seasonal": true,
+    "season": "2026"
+  },
+  {
+    "id": "dental",
+    "name": "Tandvårdens tidsbokning",
+    "phone": "06 218 9100",
+    "hours": "Mån–tors 7.30–16, fre 7.30–15",
+    "description": "Boka tid till tandläkare, tandskötare eller munhygienist.",
+    "category": "Boka vård",
+    "priority": 4,
+    "source": "https://osterbottensvalfard.fi/om-oss/kontaktuppgifter/servicenummer/",
+    "checked_at": "2026-12-23",
+    "seasonal": false
+  },
+  {
+    "id": "laboratory",
+    "name": "Laboratoriets tidsbokning",
+    "phone": "010 808 515",
+    "hours": "Mån–fre 7–16",
+    "description": "Tidsbokning för laboratorieprovtagning.",
+    "category": "Boka vård",
+    "priority": 5,
+    "source": "https://osterbottensvalfard.fi/",
+    "checked_at": "2026-12-23",
+    "seasonal": false
+  },
+  {
+    "id": "social-guidance-65",
+    "name": "Servicehandledning för personer över 65 år",
+    "phone": "06 218 9401",
+    "hours": "Mån–tors 8–15, fre 8–14",
+    "description": "Frågor om hemservice, stöd i vardagen, serviceboende och sociala förmåner.",
+    "category": "Hjälp och rådgivning",
+    "priority": 6,
+    "source": "https://osterbottensvalfard.fi/om-oss/kontaktuppgifter/servicenummer/",
+    "checked_at": "2026-12-23",
+    "seasonal": false
+  },
+  {
+    "id": "medical-helpline",
+    "name": "Jourhjälpen",
+    "phone": "116 117",
+    "hours": "Dygnet runt",
+    "description": "Rådgivning vid behov av brådskande vård. Vid livshotande nödläge, ring 112.",
+    "category": "Hjälp och rådgivning",
+    "priority": 7,
+    "source": "https://osterbottensvalfard.fi/om-oss/kontaktuppgifter/servicenummer/",
+    "checked_at": "2026-12-23",
+    "seasonal": false
+  }
+]
