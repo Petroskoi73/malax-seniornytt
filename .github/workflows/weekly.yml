@@ -60,3 +60,8 @@ jobs:
         run: |
           echo "V4-testet ar klart. Kontrollera loggar och datafiler i v4-development."
           echo "Ingen publicering till GitHub Pages har gjorts."
+      - name: Save website preview
+        uses: actions/upload-artifact@v4
+        with:
+          name: seniornytt-v4-preview
+          path: docs/index.html
