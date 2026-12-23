@@ -13,6 +13,7 @@ from urllib.parse import urljoin, urlparse, urldefrag
 
 import requests
 from bs4 import BeautifulSoup
+from . import queue, storage
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / 'data' / 'articles.json'
@@ -242,71 +243,67 @@ def render(items, updated):
 
 
 def run():
+    """Samla in först, behandla kön sedan. Inga AI-fel får radera kön."""
     logging.basicConfig(level=logging.INFO, format='%(levelname)s %(message)s')
-    old = json.loads(DATA.read_text(encoding='utf-8')) if DATA.exists() else []
-    known = {x['id']: x for x in old}
-    now = datetime.now(timezone.utc).date().isoformat()
-    discovered = 0
-    stats = {'candidates': 0, 'already_seen': 0, 'extracted': 0,
-             'heuristic_rejected': 0, 'old': 0, 'sent_to_ai': 0,
-             'ai_rejected': 0, 'ai_no_verdict': 0, 'approved': 0}
+    today = datetime.now(timezone.utc).date()
+    cutoff = (today - timedelta(days=100)).isoformat()
+    stats = {'candidates': 0, 'already_known': 0, 'queued': 0,
+             'heuristic_rejected': 0, 'too_old': 0,
+             'ai_approved': 0, 'ai_rejected': 0, 'ai_deferred': 0}
+
+    # Fas 1: Hitta och spara kandidater innan AI kontaktas.
     for source in CONFIG['sources']:
         for url, title in candidates(source):
             stats['candidates'] += 1
             uid = hashlib.sha256(normalize(url).encode()).hexdigest()[:20]
-            if uid in known:
-                stats['already_seen'] += 1
+            if any(a.get('id') == uid for a in storage.load_articles() + storage.load_pending()):
+                stats['already_known'] += 1
                 continue
             try:
-                item = extract(url, title, source)
-                if not item:
+                article = extract(url, title, source)
+                if not article:
                     continue
-                stats['extracted'] += 1
-                if not heuristic(item):
+                if article['date'] and article['date'] < cutoff:
+                    stats['too_old'] += 1
+                    continue
+                if not heuristic(article):
                     stats['heuristic_rejected'] += 1
                     continue
-                # Avoid flooding the initial import with very old posts.
-                if item['date'] and item['date'] < (datetime.now(timezone.utc).date() - timedelta(days=100)).isoformat():
-                    stats['old'] += 1
-                    continue
-                if AI_STATE['blocked'] or AI_STATE['requests'] >= AI_MAX_REQUESTS:
-                    logging.warning('AI processing paused; remaining articles will be retried on next run')
-                    break
-                stats['sent_to_ai'] += 1
-                result = summarize(item)
-                # No AI decision means no new publication. Existing news remains available.
-                if result is None:
-                    stats['ai_no_verdict'] += 1
-                    logging.warning('No AI verdict; not publishing %s', url)
-                    continue
-                if not result['relevant']:
-                    stats['ai_rejected'] += 1
-                    continue
-                item['bullets'] = [x.strip()[:350] for x in result['bullets'][:5] if x.strip()]
-                item['summary'] = ' '.join(item['bullets'])
-                item['category'] = result.get('category', 'Övrigt')
-                if item['category'] not in ('Vård och service', 'Aktiviteter', 'Övrigt'):
-                    item['category'] = 'Övrigt'
-                event = result.get('event_date')
-                item['event_date'] = event if isinstance(event, str) and re.fullmatch(r'\d{4}-\d{2}-\d{2}', event) else None
-                item['relevance_score'] = result['score']
-                item['first_seen'] = now
-                item.pop('text', None)
-                known[uid] = item
-                discovered += 1
-                stats['approved'] += 1
+                if queue.enqueue(article):
+                    stats['queued'] += 1
             except Exception as exc:
-                logging.warning('Skipped %s: %s', url, exc)
-    # Keep a bounded archive, with older entries removed after 180 days.
-    cutoff = (datetime.now(timezone.utc).date() - timedelta(days=180)).isoformat()
-    entries = [v for v in known.values() if v.get('first_seen', now) >= cutoff]
-    entries = sorted(entries, key=lambda x: x.get('first_seen', ''), reverse=True)[:250]
-    DATA.parent.mkdir(parents=True, exist_ok=True)
-    DATA.write_text(json.dumps(entries, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
-    render(entries, now)
-    logging.info('Seniornytt statistics: %s', json.dumps(stats, ensure_ascii=False))
-    logging.info('Gemini statistics: %s', json.dumps({k: v for k, v in AI_STATE.items() if k != 'last_call'}))
-    logging.info('Added %d new articles; total %d', discovered, len(entries))
+                logging.warning('Could not queue %s: %s', url, exc)
+
+    # Fas 2: Högst fem artiklar per körning. De övriga väntar till nästa gång.
+    for article in queue.next_articles(limit=5):
+        if AI_STATE['blocked'] or AI_STATE['requests'] >= AI_MAX_REQUESTS:
+            logging.warning('Gemini paused; remaining articles stay in pending.json')
+            break
+        result = summarize(article)
+        if result is None:
+            queue.record_failure(article['id'], 'Gemini unavailable or invalid response')
+            stats['ai_deferred'] += 1
+            if AI_STATE['blocked']:
+                break
+            continue
+        if not result['relevant']:
+            queue.record_verdict(article['id'], False)
+            stats['ai_rejected'] += 1
+            continue
+        bullets = [b.strip()[:350] for b in result['bullets'][:5] if b.strip()]
+        category = result.get('category', 'Övrigt')
+        if category not in ('Vård och service', 'Aktiviteter', 'Övrigt'):
+            category = 'Övrigt'
+        queue.record_verdict(article['id'], True, bullets, category)
+        stats['ai_approved'] += 1
+
+    approved = storage.load_articles()
+    render(approved, today.isoformat())
+    waiting = sum(a.get('status') in ('pending', 'retry') for a in storage.load_pending())
+    logging.info('Seniornytt v4: %s', json.dumps(stats, ensure_ascii=False))
+    logging.info('Waiting for AI: %d; approved total: %d', waiting, len(approved))
+    logging.info('Gemini: %s', json.dumps({k: v for k, v in AI_STATE.items() if k != 'last_call'}))
+    logging.info('Note: data files are local until GitHub Actions commits them to the repository')
 
 
 if __name__ == '__main__':
