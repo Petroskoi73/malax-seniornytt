@@ -11,6 +11,6 @@ class TestSeniornytt(unittest.TestCase):
         render([{'id':'a','url':'https://example.com/a','title':'Seniorträff','source':'Test','summary':'Välkommen','date':'2026-12-20','first_seen':'2026-12-20','category':'Aktiviteter','event_date':None}], '2026-12-21')
         page=SITE.read_text(encoding='utf-8')
         self.assertIn('Seniorträff', page)
-        self.assertIn('Läs originalet', page)
+        self.assertIn('Originalartikel', page)
 
 if __name__=='__main__': unittest.main()
