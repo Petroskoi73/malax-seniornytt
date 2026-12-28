@@ -62,6 +62,44 @@ class RostrattTests(unittest.TestCase):
         self.assertIn("10.12.2026", text)
         self.assertIn("Malax kyrka", text)
 
+    def test_choirs_are_kept_separate(self):
+
+        html = """
+        <main>
+            <section>
+                <h2>Kören Rösträtt</h2>
+                <div>22.10–10.12.2026</div>
+                <p>
+                    Kören Rösträtt sjunger i Malax kyrka.
+                </p>
+            </section>
+
+            <section>
+                <h2>En annan kör</h2>
+                <div>15.01.2027</div>
+                <p>
+                    Den andra kören träffas i Petalax.
+                </p>
+            </section>
+        </main>
+        """
+
+        soup = BeautifulSoup(html, 'html.parser')
+
+        section = main.find_activity_section(
+            soup,
+            'Kören Rösträtt'
+        )
+
+        self.assertIsNotNone(section)
+
+        text = section.get_text(' ', strip=True)
+
+        self.assertIn('10.12.2026', text)
+
+        self.assertNotIn('15.01.2027', text)
+
+        self.assertNotIn('Petalax', text)
 
 if __name__ == "__main__":
     unittest.main()
