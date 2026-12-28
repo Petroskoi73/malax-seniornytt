@@ -108,28 +108,91 @@ def parse_date(soup):
             pass
     return None
 
+def find_activity_section(main, title):
+    """Hitta rätt aktivitet utan att blanda olika sektioner."""
+
+    def clean(value):
+        return re.sub(r'\s+', ' ', value).strip().casefold()
+
+    wanted = clean(title)
+
+    sections = main.select('section, article')
+
+    matches = []
+
+    for section in sections:
+        heading = section.find(
+            ['h2', 'h3', 'h4'],
+            recursive=False
+        )
+
+        if not heading:
+            continue
+
+        heading_text = clean(
+            heading.get_text(' ', strip=True)
+        )
+
+        if heading_text == wanted:
+            matches.append(section)
+
+    if len(matches) == 1:
+        return matches[0]
+
+    return None
 
 def extract(url, fallback, source):
     soup = fetch(url)
+
     title_el = soup.select_one('h1')
-    title = title_el.get_text(' ', strip=True) if title_el else fallback
-    for tag in soup.select('script,style,nav,footer,header,aside,form,button'):
+    title = (
+        title_el.get_text(' ', strip=True)
+        if title_el else fallback
+    )
+
+    published = parse_date(soup)
+
+    for tag in soup.select(
+        'script,style,nav,footer,header,aside,form,button'
+    ):
         tag.decompose()
-    main = soup.select_one('article, main, .entry-content, .content') or soup.body or soup
-    # Läs all synlig text i huvudområdet.
-    # Då bevaras även datum i div- och span-element.
-    text = main.get_text(' ', strip=True)
 
-    # Ta bort överflödiga mellanslag.
-    text = re.sub(r'\s+', ' ', text)
+    main = (
+        soup.select_one(
+            'article, main, .entry-content, .content'
+        )
+        or soup.body
+        or soup
+    )
 
-    # Begränsa textmängden som skickas till Gemini.
-    text = text[:9500]
+    # Försök hitta en enskild aktivitet.
+    section = find_activity_section(main, fallback)
+
+    if section is not None:
+        text = section.get_text(' ', strip=True)
+
+    else:
+        # Läs hela huvudområdet om ingen
+        # tydlig aktivitetssektion hittas.
+        text = main.get_text(' ', strip=True)
+
+    text = re.sub(r'\s+', ' ', text)[:9500]
+
     if len(text) < 100:
         return None
-    return {'id': hashlib.sha256(normalize(url).encode()).hexdigest()[:20], 'url': url, 'title': title[:200], 'source': source['name'], 'date': parse_date(soup), 'text': text}
 
+    return {
+        'id': hashlib.sha256(
+            normalize(url).encode()
+        ).hexdigest()[:20],
 
+        'url': url,
+        'title': title[:200],
+        'source': source['name'],
+        'date': published,
+        'text': text
+    }
+            
 def heuristic(item):
     text = (item['title'] + ' ' + item['text'][:1800]).lower()
     score = sum(3 if word in item['title'].lower() else 1 for word in KEYWORDS if word in text)
