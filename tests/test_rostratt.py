@@ -7,7 +7,37 @@ from src import main
 
 class RostrattTests(unittest.TestCase):
 
-    def test_real_church_page(self):
+    def test_inspect_real_html(self):
+        """Undersök HTML-strukturen kring Rösträtt."""
+
+        url = "https://malaxforsamling.fi/verksamhet/unga-vuxna/"
+
+        soup = main.fetch(url)
+
+        for element in soup.find_all(string=True):
+
+            if "Rösträtt" not in element:
+                continue
+
+            parent = element.parent
+
+            print("\n=== RÖSTRÄTT HITTAD ===")
+
+            for level in range(4):
+
+                if parent is None:
+                    break
+
+                print(f"\nNIVÅ {level}")
+                print("TAGG:", parent.name)
+                print("KLASS:", parent.get("class"))
+                print("HTML:")
+                print(str(parent)[:2000])
+
+                parent = parent.parent
+
+            print("\n====================")
+    def inspect_real_church_page(self):
         """Kontrollera verklig HTML från Malax församling."""
 
         url = "https://malaxforsamling.fi/verksamhet/unga-vuxna/"
