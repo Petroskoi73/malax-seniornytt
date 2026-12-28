@@ -143,7 +143,11 @@ def summarize(item):
               "Allmänna kommunnyheter, politik, upphandlingar, personalnyheter, barnverksamhet och allmänna kulturartiklar utan tydlig senioranknytning ska nekas. "
               "En regional vårdnyhet kan vara relevant om den gäller invånare i Malax. Evenemang långt bort är normalt inte relevanta. "
               "Ge relevans 0-100 och välj bara relevant=true om poängen är minst 75. "
-              "Om relevant: skriv 4-5 självständiga, korta punkter på lätt svenska, totalt ungefär 80-120 ord om underlaget räcker. "
+              "Om relevant: skriv 2-3 självständiga punkter på enkel svenska. "
+              "Varje punkt får innehålla högst 20 ord och hela sammanfattningen högst 55 ord. "
+              "Prioritera vad som har hänt, vem det berör och vad läsaren behöver göra. "
+              "Avvisa allmänna informationssidor som saknar aktuellt nyhetsvärde. "
+              "Om datum saknas, bedöm om informationens aktualitet ändå tydligt framgår. "            
               "Prioritera vad, vem, när, var, kostnad, anmälan och kontaktinformation. "
               "Återge datum, telefonnummer och adresser exakt eller utelämna dem om de inte finns. Hitta aldrig på uppgifter. "
               "Returnera ENDAST JSON: relevant (boolean), score (heltal 0-100), bullets (lista med 4-5 strängar), "
@@ -195,8 +199,20 @@ def summarize(item):
             raise ValueError('Invalid AI score')
         obj['relevant'] = obj['relevant'] and score >= 75
         bullets = obj.get('bullets', [])
-        if obj['relevant'] and (not isinstance(bullets, list) or len(bullets) < 3 or any(not isinstance(x, str) for x in bullets)):
-            raise ValueError('Invalid bullet list')
+        if obj['relevant']:
+            if not isinstance(bullets, list) or not 2 <= len(bullets) <= 3:
+                 raise ValueError('Invalid bullet count')
+
+        if any(
+        not isinstance(x, str)
+        or not x.strip()
+        or len(x.split()) > 20
+        for x in bullets
+    ):
+        raise ValueError('Invalid bullet content')
+
+            if sum(len(x.split()) for x in bullets) > 55:
+              raise ValueError('Summary too long')
         return obj
     except Exception as exc:
         logging.warning('AI unavailable for %s: %s', item['url'], exc)
