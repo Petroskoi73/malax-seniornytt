@@ -166,6 +166,7 @@ def activity_end_date(text):
         return datetime(year, month, day).date()
     except ValueError:
         return None
+                
 def extract(url, fallback, source):
     soup = fetch(url)
 
@@ -332,7 +333,31 @@ def bullet_html(item):
         return '<ul class="points">' + ''.join('<li>' + html.escape(str(b)) + '</li>' for b in bullets[:5]) + '</ul>'
     return '<p>' + html.escape(item.get('summary', '')) + '</p>'
 
+def should_display(item, today):
+    """Avgör om en artikel får visas."""
 
+    category = item.get('category', 'Övrigt')
+    event = item.get('event_date')
+
+    # Vanliga nyheter behöver inget evenemangsdatum.
+    if category != 'Aktiviteter':
+        return True
+
+    # Aktiviteter utan datum döljs tills vidare.
+    if not event:
+        return False
+
+    # Kontrollera datumformatet.
+    try:
+        event_day = datetime.strptime(
+            event, '%Y-%m-%d'
+        ).date()
+    except (ValueError, TypeError):
+        return False
+
+    # Visa endast aktiviteter som inte avslutats.
+    return event_day >= today
+            
 def render(items, updated):
     today = datetime.now(timezone.utc).date()
     items = sorted(items, key=lambda x: (x.get('date') or x.get('first_seen') or '', x['title']), reverse=True)
