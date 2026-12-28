@@ -436,7 +436,7 @@ def run():
         category = result.get('category', 'Övrigt')
         if category not in ('Vård och service', 'Aktiviteter', 'Övrigt'):
             category = 'Övrigt'
-        queue.record_verdict(article['id'], True, bullets, category)
+        queue.record_verdict(article['id'], True, bullets, category, event_date=result.get('event_date'))
         stats['ai_approved'] += 1
 
     approved = storage.load_articles()
