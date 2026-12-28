@@ -7,6 +7,32 @@ from src import main
 
 class RostrattTests(unittest.TestCase):
 
+        def test_activity_expiration_decision(self):
+        """Kontrollera datum mot en bestämd testdag."""
+
+        from datetime import date
+
+        today = date(2026, 12, 28)
+
+        examples = [
+            ("22.10–10.12.2026", True),
+            ("20.1–19.5.2027", False),
+            ("20.1–19.5", None),
+        ]
+
+        for text, expected in examples:
+
+            with self.subTest(text=text):
+
+                end_date = main.activity_end_date(text)
+
+                if end_date is None:
+                    expired = None
+                else:
+                    expired = end_date < today
+
+                self.assertEqual(expired, expected)
+                
     def test_inspect_real_html(self):
         """Undersök HTML-strukturen kring Rösträtt."""
 
