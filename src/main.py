@@ -363,8 +363,7 @@ def render(items, updated):
     items = sorted(items, key=lambda x: (x.get('date') or x.get('first_seen') or '', x['title']), reverse=True)
     cards = []
     for item in items:
-        event = item.get('event_date')
-        if event and re.fullmatch(r'\d{4}-\d{2}-\d{2}', str(event)) and event < today.isoformat():
+        if not should_display(item, today):
             continue
         first_seen = item.get('first_seen', '')
         fresh = first_seen >= (today - timedelta(days=8)).isoformat()
