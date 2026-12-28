@@ -198,7 +198,7 @@ def summarize(item):
         if not isinstance(score, int) or isinstance(score, bool) or not 0 <= score <= 100:
             raise ValueError('Invalid AI score')
         obj['relevant'] = obj['relevant'] and score >= 75
-            bullets = obj.get('bullets', [])
+        bullets = obj.get('bullets', [])
 
         if obj['relevant']:
             if not isinstance(bullets, list) or not 2 <= len(bullets) <= 3:
