@@ -116,9 +116,15 @@ def extract(url, fallback, source):
     for tag in soup.select('script,style,nav,footer,header,aside,form,button'):
         tag.decompose()
     main = soup.select_one('article, main, .entry-content, .content') or soup.body or soup
-    paragraphs = [p.get_text(' ', strip=True) for p in main.select('p,li')]
-    text = ' '.join(p for p in paragraphs if len(p) > 30)
-    text = re.sub(r'\s+', ' ', text)[:9500]
+    # Läs all synlig text i huvudområdet.
+    # Då bevaras även datum i div- och span-element.
+    text = main.get_text(' ', strip=True)
+
+    # Ta bort överflödiga mellanslag.
+    text = re.sub(r'\s+', ' ', text)
+
+    # Begränsa textmängden som skickas till Gemini.
+    text = text[:9500]
     if len(text) < 100:
         return None
     return {'id': hashlib.sha256(normalize(url).encode()).hexdigest()[:20], 'url': url, 'title': title[:200], 'source': source['name'], 'date': parse_date(soup), 'text': text}
