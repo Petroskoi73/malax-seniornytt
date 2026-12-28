@@ -109,24 +109,26 @@ def parse_date(soup):
     return None
 
 def find_activity_section(main, title):
-    """Hitta rätt aktivitet utan att blanda olika sektioner."""
+    """Hitta rätt aktivitet på en samlingssida."""
 
     def clean(value):
-        return re.sub(r'\s+', ' ', value).strip().casefold()
+        return re.sub(
+            r'\s+', ' ', value
+        ).strip().casefold()
 
     wanted = clean(title)
 
-    sections = main.select('section, article')
-
     matches = []
 
-    for section in sections:
+    for section in main.select(
+        '.activities__item, section, article'
+    ):
+
         heading = section.find(
-            ['h2', 'h3', 'h4'],
-            recursive=False
+            ['h2', 'h3', 'h4']
         )
 
-        if not heading:
+        if heading is None:
             continue
 
         heading_text = clean(
@@ -136,10 +138,12 @@ def find_activity_section(main, title):
         if heading_text == wanted:
             matches.append(section)
 
-    if len(matches) == 1:
-        return matches[0]
+    # Publicera inte information från en
+    # osäker eller tvetydig sektion.
+    if len(matches) != 1:
+        return None
 
-    return None
+    return matches[0]
 
 def extract(url, fallback, source):
     soup = fetch(url)
