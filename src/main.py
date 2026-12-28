@@ -172,12 +172,17 @@ def extract(url, fallback, source):
     # Försök hitta en enskild aktivitet.
     section = find_activity_section(main, fallback)
 
-    if section is not None:
+   if section is not None:
         text = section.get_text(' ', strip=True)
 
+    elif main.select('.activities__item'):
+        logging.warning(
+            'Could not isolate activity: %s',
+            url
+        )
+        return None
+
     else:
-        # Läs hela huvudområdet om ingen
-        # tydlig aktivitetssektion hittas.
         text = main.get_text(' ', strip=True)
 
     text = re.sub(r'\s+', ' ', text)[:9500]
