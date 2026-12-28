@@ -7,6 +7,33 @@ from src import main
 
 class RostrattTests(unittest.TestCase):
 
+    def test_real_church_page(self):
+        """Kontrollera verklig HTML från Malax församling."""
+
+        url = "https://malaxforsamling.fi/verksamhet/unga-vuxna/"
+
+        soup = main.fetch(url)
+
+        section = main.find_activity_section(
+            soup,
+            "Kören Rösträtt"
+        )
+
+        self.assertIsNotNone(
+            section,
+            "Kunde inte hitta Rösträtts egen sektion"
+        )
+
+        text = section.get_text(" ", strip=True)
+
+        print("\n--- RÖSTRÄTT ---")
+        print(text[:1000])
+        print("----------------\n")
+
+        self.assertIn("10.12.2026", text)
+
+        self.assertNotIn("16.12.2026", text)
+
     def test_extract_keeps_event_dates(self):
         """Evenemangsdatum får inte försvinna vid HTML-extraktion."""
 
