@@ -37,7 +37,7 @@ class RostrattTests(unittest.TestCase):
                 parent = parent.parent
 
             print("\n====================")
-    def inspect_real_church_page(self):
+    def test_real_church_page(self):
         """Kontrollera verklig HTML från Malax församling."""
 
         url = "https://malaxforsamling.fi/verksamhet/unga-vuxna/"
@@ -60,7 +60,7 @@ class RostrattTests(unittest.TestCase):
         print(text[:1000])
         print("----------------\n")
 
-        self.assertIn("10.12.2026", text)
+        self.assertIn("19.5.2027", text)
 
         self.assertNotIn("16.12.2026", text)
 
