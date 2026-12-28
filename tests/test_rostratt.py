@@ -7,7 +7,7 @@ from src import main
 
 class RostrattTests(unittest.TestCase):
 
-        def test_activity_expiration_decision(self):
+    def test_activity_expiration_decision(self):
         """Kontrollera datum mot en bestämd testdag."""
 
         from datetime import date
