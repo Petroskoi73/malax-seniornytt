@@ -144,7 +144,28 @@ def find_activity_section(main, title):
         return None
 
     return matches[0]
+            
+def activity_end_date(text):
+    """Hitta slutdatum i en verksamhetsperiod."""
 
+    pattern = (
+        r'\b\d{1,2}\.\d{1,2}\s*'
+        r'[–-]\s*'
+        r'(?:[a-zåäö]+\s+)?'
+        r'(\d{1,2})\.(\d{1,2})\.(20\d{2})\b'
+    )
+
+    matches = re.findall(pattern, text.lower())
+
+    if len(matches) != 1:
+        return None
+
+    day, month, year = map(int, matches[0])
+
+    try:
+        return datetime(year, month, day).date()
+    except ValueError:
+        return None
 def extract(url, fallback, source):
     soup = fetch(url)
 
