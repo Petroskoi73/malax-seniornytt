@@ -29,7 +29,45 @@ AI_MAX_REQUESTS = max(1, min(100, int(os.environ.get('AI_MAX_REQUESTS', '20'))))
 AI_RETRY_DELAYS = (15, 30, 60)
 AI_STATE = {'last_call': 0.0, 'blocked': False, 'requests': 0, 'retries': 0,
             'rate_limited': 0, 'unavailable': 0}
-
+SENIORNYTT_SCHEMA = {
+    "type": "OBJECT",
+    "properties": {
+        "relevant": {
+            "type": "BOOLEAN"
+        },
+        "score": {
+            "type": "INTEGER",
+            "minimum": 0,
+            "maximum": 100
+        },
+        "bullets": {
+            "type": "ARRAY",
+            "items": {
+                "type": "STRING"
+            },
+            "maxItems": 3
+        },
+        "category": {
+            "type": "STRING",
+            "enum": [
+                "Vård och service",
+                "Aktiviteter",
+                "Övrigt"
+            ]
+        },
+        "event_date": {
+            "type": "STRING",
+            "nullable": True
+        }
+    },
+    "required": [
+        "relevant",
+        "score",
+        "bullets",
+        "category",
+        "event_date"
+    ]
+}
 
 def wait_for_slot():
     remaining = AI_DELAY_SECONDS - (time.monotonic() - AI_STATE['last_call'])
@@ -262,7 +300,7 @@ def summarize(item):
             # Header authentication keeps the API key out of error URLs and logs.
             response = SESSION.post(endpoint, headers={'x-goog-api-key': key},
                                     json={'contents': [{'parts': [{'text': prompt}]}],
-                                          'generationConfig': {'responseMimeType': 'application/json', 'temperature': 0.1}},
+                                          'generationConfig': {'responseMimeType': 'application/json', 'responseChema': SENIORNYTT_SCHEMA, 'temperature': 0.1}},
                                     timeout=45)
             if response.status_code in (429, 503):
                 status = response.status_code
