@@ -396,28 +396,47 @@ def bullet_html(item):
     return '<p>' + html.escape(item.get('summary', '')) + '</p>'
 
 def should_display(item, today):
-    """Avgör om en artikel får visas."""
+    """Avgör om en artikel ska visas på webbplatsen."""
 
     category = item.get('category', 'Övrigt')
-    event = item.get('event_date')
 
     # Vanliga nyheter behöver inget evenemangsdatum.
     if category != 'Aktiviteter':
         return True
 
-    # Aktiviteter utan datum döljs tills vidare.
-    if not event:
+    confidence = item.get('date_confidence', 'uncertain')
+
+    # Osäkra eller saknade datum ska inte publiceras.
+    if confidence != 'confirmed':
         return False
 
-    # Kontrollera datumformatet.
+    start = item.get('event_date')
+    end = item.get('event_end_date')
+
+    # Slutdatum används i första hand.
+    # För enskilda evenemang används startdatum.
+    last_day = end or start
+
+    if not last_day:
+        return False
+
     try:
         event_day = datetime.strptime(
-            event, '%Y-%m-%d'
+            last_day, '%Y-%m-%d'
         ).date()
+
+        # Kontrollera även startdatum om det finns.
+        if start:
+            start_day = datetime.strptime(
+                start, '%Y-%m-%d'
+            ).date()
+
+            if event_day < start_day:
+                return False
+
     except (ValueError, TypeError):
         return False
 
-    # Visa endast aktiviteter som inte avslutats.
     return event_day >= today
             
 def render(items, updated):
