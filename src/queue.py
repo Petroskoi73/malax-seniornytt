@@ -56,7 +56,7 @@ def record_failure(article_id, error):
     raise KeyError(f"Ingen väntande artikel med id {article_id}")
 
 
-def record_verdict(article_id, relevant, bullets=None, category="Övrigt", event_date=None):
+def record_verdict(article_id, relevant, bullets=None, category="Övrigt", event_date=None, event_end_date=None, date_confidence="uncertain"):
     """Spara AI-beslut. Godkänd artikel flyttas till articles.json."""
     if not isinstance(relevant, bool):
         raise TypeError("relevant måste vara True eller False")
@@ -77,7 +77,10 @@ def record_verdict(article_id, relevant, bullets=None, category="Övrigt", event
         article["summary"] = " ".join(bullets)
         article["category"] = category
         article["event_date"] = event_date
+        article["event_end_date"] = event_end_date
+        article["date_confidence"] = date_confidence
         article["reviewed_at"] = utc_now()
+
         if not any(a.get("id") == article_id for a in approved):
             approved.append(article)
             storage.save_articles(approved)
