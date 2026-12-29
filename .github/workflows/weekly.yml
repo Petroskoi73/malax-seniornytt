@@ -31,6 +31,9 @@ jobs:
 
       - name: Installera bibliotek
         run: python -m pip install -r requirements.txt
+
+      - name: Kontrollera Python-syntax
+        run: pythong -m compileall -q src tests
         
       - name: Kor tester
         run: python -m unittest discover -s tests
