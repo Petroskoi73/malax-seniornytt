@@ -14,11 +14,34 @@ class GeminiSchemaTests(unittest.TestCase):
             "score",
             "bullets",
             "category",
-            "event_date"
+            "event_date",
+            "event_end_date",
+            "date_confidence"
         ]
 
         self.assertEqual(required, expected)
 
+    def test_date_fields(self):
+
+        properties = SENIORNYTT_SCHEMA["properties"]
+
+        self.assertIn(
+            "event_end_date",
+            properties
+        )
+
+        self.assertTrue(
+            properties["event_end_date"]["nullable"]
+        )
+
+        self.assertEqual(
+            properties["date_confidence"]["enum"],
+            [
+                "confirmed",
+                "uncertain",
+                "not_applicable"
+            ]
+        )
     def test_score_limits(self):
 
         score = SENIORNYTT_SCHEMA[
