@@ -110,8 +110,6 @@ def retry_seconds(response, fallback):
         except (ValueError, TypeError, OverflowError):
             return fallback
 
-
-
 def fetch(url):
     response = SESSION.get(url, timeout=22)
     response.raise_for_status()
@@ -462,7 +460,79 @@ def should_display(item, today):
         return False
 
     return event_day >= today
-            
+
+def render_references(items):
+    """Skapa HTML för sektionen Bra att veta."""
+
+    references = [
+        item for item in items
+        if item.get("content_type") == "reference"
+    ]
+
+    # Visa högst fem informationssidor.
+    references = references[:5]
+
+    if not references:
+        return ""
+
+    cards = []
+
+    for item in references:
+
+        title = html.escape(item.get("title", ""))
+
+        bullets = item.get("bullets", [])
+
+        if bullets:
+            description = bullets[0]
+        else:
+            description = item.get("summary", "")
+
+        description = html.escape(description)
+
+        url = item.get("url", "")
+
+        # Tillåt endast HTTPS-länkar.
+        if urlparse(url).scheme != "https":
+            continue
+
+        url = html.escape(url, quote=True)
+
+        card = f"""
+        <article class="reference-card">
+            <h3>{title}</h3>
+            <p>{description}</p>
+            <a href="{url}"
+               target="_blank"
+               rel="noopener noreferrer">
+                Läs mer hos originalkällan ↗
+            </a>
+        </article>
+        """
+
+        cards.append(card)
+
+    if not cards:
+        return ""
+
+    return f"""
+    <section class="references"
+             aria-labelledby="references-title">
+
+        <h2 id="references-title">
+            📚 Bra att veta
+        </h2>
+
+        <p>
+            Praktisk information om vård,
+            service och vardagen i Malax.
+        </p>
+
+        {''.join(cards)}
+
+    </section>
+    """
+
 def render(items, updated):
     today = datetime.now(timezone.utc).date()
     items = sorted(items, key=lambda x: (x.get('date') or x.get('first_seen') or '', x['title']), reverse=True)
