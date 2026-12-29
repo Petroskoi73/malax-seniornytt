@@ -59,6 +59,41 @@ class DisplayDateTests(unittest.TestCase):
             should_display(item, self.today)
         )
 
+    def test_confirmed_activity_period(self):
+        item = {
+            'category': 'Aktiviteter',
+            'event_date': '2027-01-20',
+            'event_end_date': '2027-05-19',
+            'date_confidence': 'confirmed'
+        }
+
+        self.assertTrue(
+            should_display(item, self.today)
+        )
+
+    def test_expired_activity_period(self):
+        item = {
+            'category': 'Aktiviteter',
+            'event_date': '2026-10-22',
+            'event_end_date': '2026-12-10',
+            'date_confidence': 'confirmed'
+        }
+
+        self.assertFalse(
+            should_display(item, self.today)
+        )
+
+    def test_uncertain_activity(self):
+        item = {
+            'category': 'Aktiviteter',
+            'event_date': '2026-12-23',
+            'event_end_date': '2027-01-06',
+            'date_confidence': 'uncertain'
+        }
+
+        self.assertFalse(
+            should_display(item, self.today)
+        )
 
 if __name__ == '__main__':
     unittest.main()
