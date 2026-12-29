@@ -7,7 +7,7 @@ from src import main
 
 class WelfareExtractionTests(unittest.TestCase):
     
-        def test_real_welfare_news_date(self):
+    def test_real_welfare_news_date(self):
         """Kontrollera datum på en riktig nyhetsartikel."""
 
         url = (
