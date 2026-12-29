@@ -56,7 +56,7 @@ def record_failure(article_id, error):
     raise KeyError(f"Ingen väntande artikel med id {article_id}")
 
 
-def record_verdict(article_id, relevant, bullets=None, category="Övrigt", event_date=None, event_end_date=None, date_confidence="uncertain"):
+def record_verdict(article_id, relevant, bullets=None, category="Övrigt", event_date=None, event_end_date=None, date_confidence="uncertain", content_type="news"):
     """Spara AI-beslut. Godkänd artikel flyttas till articles.json."""
     if not isinstance(relevant, bool):
         raise TypeError("relevant måste vara True eller False")
@@ -69,6 +69,10 @@ def record_verdict(article_id, relevant, bullets=None, category="Övrigt", event
     if relevant:
         if not isinstance(bullets, list) or not bullets or not all(isinstance(b, str) and b.strip() for b in bullets):
             raise ValueError("Godkänd artikel måste ha en lista med punkter")
+
+        if content_type not in ("news", "reference", "irrelevant"):
+            raise ValueError("Ogiltig content_type")
+            
         approved = storage.load_articles()
         article = dict(queue[index])
         article.pop("last_error", None)
@@ -79,6 +83,7 @@ def record_verdict(article_id, relevant, bullets=None, category="Övrigt", event
         article["event_date"] = event_date
         article["event_end_date"] = event_end_date
         article["date_confidence"] = date_confidence
+        article["content_type"] = content_type
         article["reviewed_at"] = utc_now()
 
         if not any(a.get("id") == article_id for a in approved):
