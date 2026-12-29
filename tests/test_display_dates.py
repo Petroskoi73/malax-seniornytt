@@ -22,13 +22,14 @@ class DisplayDateTests(unittest.TestCase):
     def test_future_activity(self):
         item = {
             'category': 'Aktiviteter',
-            'event_date': '2027-05-19'
+            'event_date': '2027-01-20',
+            'event_end_date': '2027-05-19',
+            'date_confidence': 'confirmed'
         }
 
         self.assertTrue(
             should_display(item, self.today)
         )
-
     def test_expired_activity(self):
         item = {
             'category': 'Aktiviteter',
