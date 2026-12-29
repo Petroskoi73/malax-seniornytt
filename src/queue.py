@@ -60,6 +60,10 @@ def record_verdict(article_id, relevant, bullets=None, category="Övrigt", event
     """Spara AI-beslut. Godkänd artikel flyttas till articles.json."""
     if not isinstance(relevant, bool):
         raise TypeError("relevant måste vara True eller False")
+    
+    if content_type not in ("news", "reference", "irrelevant"):
+        raise ValueError("Ogiltig content_type")
+        
     queue = storage.load_pending()
     index = next((i for i, a in enumerate(queue)
                   if a.get("id") == article_id and a.get("status") in ("pending", "retry")), None)
@@ -69,9 +73,6 @@ def record_verdict(article_id, relevant, bullets=None, category="Övrigt", event
     if relevant:
         if not isinstance(bullets, list) or not bullets or not all(isinstance(b, str) and b.strip() for b in bullets):
             raise ValueError("Godkänd artikel måste ha en lista med punkter")
-
-        if content_type not in ("news", "reference", "irrelevant"):
-            raise ValueError("Ogiltig content_type")
             
         approved = storage.load_articles()
         article = dict(queue[index])
