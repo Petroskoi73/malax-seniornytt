@@ -6,6 +6,37 @@ from src import main
 
 
 class WelfareExtractionTests(unittest.TestCase):
+    
+        def test_real_welfare_news_date(self):
+        """Kontrollera datum på en riktig nyhetsartikel."""
+
+        url = (
+            "https://osterbottensvalfard.fi/"
+            "pauser-i-faktureringen-i-var/"
+        )
+
+        source = {
+            "name": "Österbottens välfärdsområde"
+        }
+
+        article = main.extract(
+            url,
+            "Pauser i faktureringen i vår",
+            source
+        )
+
+        self.assertIsNotNone(article)
+
+        print("\n=== NYHETSARTIKEL ===")
+        print("Rubrik:", article["title"])
+        print("Datum:", article["date"])
+        print("Text:", article["text"][:800])
+
+        self.assertEqual(
+            article["date"],
+            "2025-03-13"
+        )
+    
     def test_real_welfare_page(self):
         """Undersök extraktion från välfärdsområdets riktiga webbplats."""
 
