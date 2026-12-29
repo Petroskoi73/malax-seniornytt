@@ -7,8 +7,9 @@ from datetime import date
 import requests
 from src.main import SENIORNYTT_SCHEMA
 
-FIELDS = {"relevant", "score", "bullets", "category", "event_date", "event_end_date", "date_confidence"}
+FIELDS = {"relevant", "score", "bullets", "category", "content_type", "event_date", "event_end_date", "date_confidence"}
 CATEGORIES = {"Vård och service", "Aktiviteter", "Övrigt"}
+CONTENT_TYPES = {"news", "reference", "irrelevant"}
 CONFIDENCE = {"confirmed", "uncertain", "not_applicable"}
 
 
@@ -55,7 +56,15 @@ def validate(obj):
         raise ValueError("Slutdatum ligger före startdatum")
     if obj["date_confidence"] == "not_applicable" and (start or end):
         raise ValueError("not_applicable kräver null för båda datumen")
-
+    if obj["content_type"] not in CONTENT_TYPES:
+        raise ValueError("Ogiltig content_type")
+    if (
+        obj["content_type"] == "irrelevant"
+        and obj["relevant"]
+    ):
+        raise ValueError(
+            "Irrelevant innehåll får inte godkännas"
+        )
 
 def main():
     key = os.getenv("GEMINI_API_KEY", "").strip()
@@ -104,7 +113,7 @@ def main():
     print("Startdatum:", obj["event_date"])
     print("Slutdatum:", obj["event_end_date"])
     print("Datumsäkerhet:", obj["date_confidence"])
-
+    print("Innehållstyp:", obj["contente_type"])
 
 if __name__ == "__main__":
     main()
