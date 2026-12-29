@@ -6,7 +6,50 @@ from src import main
 
 
 class WelfareExtractionTests(unittest.TestCase):
+    def test_real_welfare_page(self):
+        """Undersök extraktion från välfärdsområdets riktiga webbplats."""
 
+        url = (
+            "https://osterbottensvalfard.fi/"
+            "sa-har-fungerar-vi/"
+            "klient-och-patientavgifter/"
+        )
+
+        source = {
+            "name": "Österbottens välfärdsområde"
+        }
+
+        article = main.extract(
+            url,
+            "Klient- och patientfakturering",
+            source
+        )
+
+        self.assertIsNotNone(
+            article,
+            "Ingen artikel kunde extraheras"
+        )
+
+        print("\n=== VÄLFÄRDSOMRÅDET ===")
+
+        print("Rubrik:", article["title"])
+        print("Datum:", article["date"])
+        print("Textlängd:", len(article["text"]))
+
+        print("\nEXTRAHERAD TEXT:")
+        print(article["text"][:1500])
+
+        print("\n====================")
+
+        self.assertGreater(
+            len(article["text"]),
+            100
+        )
+
+        self.assertIn(
+            "avgift",
+            article["text"].lower()
+        )
     def test_healthcare_article_extraction(self):
         """Kontrollera att viktig vårdinformation bevaras."""
 
