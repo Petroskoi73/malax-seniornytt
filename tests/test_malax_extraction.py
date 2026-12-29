@@ -5,6 +5,67 @@ from src import main
 
 class MalaxExtractionTests(unittest.TestCase):
 
+    def test_christmas_events_extraction(self):
+        """Undersök datum och aktiviteter i Jul i Malax 2026."""
+
+        import re
+
+        url = (
+            "https://www.malax.fi/nyheter/"
+            "jul-i-malax-2026"
+        )
+
+        source = {
+            "name": "Malax kommun"
+        }
+
+        article = main.extract(
+            url,
+            "Jul i Malax 2026",
+            source
+        )
+
+        self.assertIsNotNone(
+            article,
+            "Julartikeln kunde inte extraheras"
+        )
+
+        text = article["text"]
+
+        print("\n=== JUL I MALAX 2026 ===")
+
+        print("Rubrik:", article["title"])
+        print("Publiceringsdatum:", article["date"])
+        print("Textlängd:", len(text))
+
+        print("\nEXTRAHERAD TEXT:")
+        print(text[:2000])
+
+        # Leta efter datumliknande uttryck.
+        dates = re.findall(
+            r'\b\d{1,2}\.\d{1,2}(?:\.\d{4})?',
+            text
+        )
+
+        print("\nDATUM SOM HITTADES:")
+        print(dates[:30])
+
+        print("\n====================")
+
+        self.assertEqual(
+            article["title"],
+            "Jul i Malax 2026"
+        )
+
+        self.assertGreater(
+            len(text),
+            100
+        )
+
+        self.assertIn(
+            "reflexjakt",
+            text.lower()
+        )
     def test_real_malax_news(self):
         """Testa extraktion från Malax kommuns webbplats."""
 
