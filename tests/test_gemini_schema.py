@@ -14,6 +14,7 @@ class GeminiSchemaTests(unittest.TestCase):
             "score",
             "bullets",
             "category",
+            "content_type",
             "event_date",
             "event_end_date",
             "date_confidence"
@@ -68,6 +69,28 @@ class GeminiSchemaTests(unittest.TestCase):
         self.assertIn("Aktiviteter", categories)
         self.assertIn("Vård och service", categories)
 
+    def test_content_type(self):
+
+        properties = SENIORNYTT_SCHEMA["properties"]
+
+        self.assertIn(
+            "content_type",
+            properties
+        )
+
+        self.assertEqual(
+            properties["content_type"]["enum"],
+            [
+                "news",
+                "reference",
+                "irrelevant"
+            ]
+        )
+
+        self.assertIn(
+            "content_type",
+            SENIORNYTT_SCHEMA["required"]
+        )
 
 if __name__ == "__main__":
     unittest.main()
