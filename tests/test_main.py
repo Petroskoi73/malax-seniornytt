@@ -17,7 +17,9 @@ class TestSeniornytt(unittest.TestCase):
             'date': '2026-12-20',
             'first_seen': '2026-12-20',
             'category': 'Aktiviteter',
-            'event_date': '2099-01-15'
+            'event_date': '2099-01-15',
+            'event_end_date': '2099-01-15',
+            'date_confidence': 'confirmed'
         }
 
         render([article], '2026-12-21')
