@@ -538,6 +538,10 @@ def render(items, updated):
     items = sorted(items, key=lambda x: (x.get('date') or x.get('first_seen') or '', x['title']), reverse=True)
     cards = []
     for item in items:
+        # Referensartiklar visas separat under Bra att veta.
+        if item.get("content_type") == "reference":
+            continue
+
         if not should_display(item, today):
             continue
         first_seen = item.get('first_seen', '')
