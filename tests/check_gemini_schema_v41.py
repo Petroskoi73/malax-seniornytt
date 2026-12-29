@@ -83,6 +83,10 @@ def main():
         "Publicerad: 2026-12-16\n"
         "Artikel: Reflexjakt ordnas i Pixne, Petalax och Bergö 23.12-6.1. "
         "Evenemangstexten anger inget årtal för slutdagen."
+        "content_type ska vara news för aktuella nyheter, "
+        "reference för varaktigt användbar information "
+        "eller irrelevant för innehåll utan praktisk nytta. "
+        "En informationssida är inte automatiskt en nyhet. "
     )
     endpoint = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
     payload = {
