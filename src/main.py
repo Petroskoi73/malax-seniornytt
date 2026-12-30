@@ -282,7 +282,26 @@ def extract(url, fallback, source):
         'date': published,
         'text': text
     }
-            
+
+REFERENCE_TITLES = {
+    "fpa-taxi",
+    "klientens och patientens rättigheter",
+    "socialvårdstjänster",
+    "hälso- och sjukvårdstjänster",
+}
+
+
+def is_reference_candidate(article):
+    """Identifiera möjliga permanenta informationssidor."""
+
+    title = article.get("title", "")
+
+    if not isinstance(title, str):
+        return False
+
+    title = " ".join(title.lower().split())
+
+    return title in REFERENCE_TITLES
 def heuristic(item):
     text = (item['title'] + ' ' + item['text'][:1800]).lower()
     score = sum(3 if word in item['title'].lower() else 1 for word in KEYWORDS if word in text)
