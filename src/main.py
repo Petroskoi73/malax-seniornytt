@@ -554,7 +554,37 @@ def render_references(items):
 
     </section>
     """
+def format_news_card_date(item):
+    """Välj lämplig datumtext för nyhetskortet."""
 
+    # Publiceringsdatum har första prioritet.
+    date = item.get("date")
+
+    if date:
+        return date
+
+    # Använd bekräftat startdatum om publiceringsdatum saknas.
+    event_date = item.get("event_date")
+    confidence = item.get("date_confidence")
+
+    if event_date and confidence == "confirmed":
+        try:
+            parsed = datetime.strptime(event_date, "%Y-%m-%d")
+            months = [
+                "januari", "februari", "mars", "april",
+                "maj", "juni", "juli", "augusti",
+                "september", "oktober", "november", "december"
+            ]
+
+            return (
+                f"Gäller från {parsed.day} "
+                f"{months[parsed.month - 1]} {parsed.year}"
+            )
+        except ValueError:
+            pass
+
+    return "Datum saknas"
+    
 def render(items, updated):
     today = datetime.now(timezone.utc).date()
     items = sorted(items, key=lambda x: (x.get('date') or x.get('first_seen') or '', x['title']), reverse=True)
@@ -569,7 +599,7 @@ def render(items, updated):
         first_seen = item.get('first_seen', '')
         fresh = first_seen >= (today - timedelta(days=8)).isoformat()
         category = item.get('category', 'Övrigt')
-        date = item.get('date') or 'Datum saknas'
+        date = format_news_card_date(item)
         cards.append(f'<article class="card" data-category="{html.escape(category, quote=True)}" data-new="{str(fresh).lower()}">'
                      f'<div class="meta">{html.escape(item["source"])} · {html.escape(date)} {"· NYTT" if fresh else ""}</div>'
                      f'<h2>{html.escape(item["title"])}</h2>{bullet_html(item)}'
