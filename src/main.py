@@ -656,20 +656,20 @@ def run():
                 if not article:
                     continue
                 # Kontrollera om artikeln är en möjlig referenssida.
-            reference_candidate = is_reference_candidate(article)
+                reference_candidate = is_reference_candidate(article)
 
             # Gamla nyheter avvisas, men referenskandidater får fortsätta.
-            if article['date'] and article['date'] < cutoff and not reference_candidate:
-                stats['too_old'] += 1
-                continue
+                if article['date'] and article['date'] < cutoff and not reference_candidate:
+                    stats['too_old'] += 1
+                    continue
 
             # Referenskandidater får passera även om heuristiken avvisar dem.
-            if not reference_candidate and not heuristic(article):
-                stats['heuristic_rejected'] += 1
-                continue
+                if not reference_candidate and not heuristic(article):
+                    stats['heuristic_rejected'] += 1
+                    continue
 
-if queue.enqueue(article):
-    stats['queued'] += 1
+                if queue.enqueue(article):
+                    stats['queued'] += 1
             except Exception as exc:
                 logging.warning('Could not queue %s: %s', url, exc)
 
