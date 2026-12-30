@@ -365,7 +365,7 @@ def summarize(item):
             # Header authentication keeps the API key out of error URLs and logs.
             response = SESSION.post(endpoint, headers={'x-goog-api-key': key},
                                     json={'contents': [{'parts': [{'text': prompt}]}],
-                                          'generationConfig': {'responseMimeType': 'application/json', 'responseChema': SENIORNYTT_SCHEMA, 'temperature': 0.1}},
+                                          'generationConfig': {'responseMimeType': 'application/json', 'responseSchema': SENIORNYTT_SCHEMA, 'temperature': 0.1}},
                                     timeout=45)
             if response.status_code in (429, 503):
                 status = response.status_code
