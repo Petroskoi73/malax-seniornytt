@@ -12,6 +12,59 @@ if __package__ in (None, ""):
 
 from src import main
 
+def explain_heuristic(article):
+    """Beräkna poäng och visa vilka sökord som matchar."""
+
+    title = article["title"].lower()
+    text = (
+        article["title"] + " " + article["text"][:1800]
+    ).lower()
+
+    positive = [
+        (word, 3 if word in title else 1)
+        for word in main.KEYWORDS
+        if word in text
+    ]
+
+    negative = [
+        (word, -2)
+        for word in main.NEGATIVE
+        if word in text
+    ]
+
+    score = sum(
+        points for _, points in positive + negative
+    )
+
+    return score, positive, negative
+
+
+def print_scoring(article):
+    """Skriv ut poängsättningen för en artikel."""
+
+    score, positive, negative = explain_heuristic(article)
+
+    print("  Positiva träffar:")
+
+    for word, points in positive:
+        print(f"    {word}: +{points}")
+
+    if not positive:
+        print("    Inga")
+
+    print("  Negativa träffar:")
+
+    for word, points in negative:
+        print(f"    {word}: {points}")
+
+    if not negative:
+        print("    Inga")
+
+    print(f"  Slutpoäng: {score}")
+    print(f"  Beslut: {'GODKÄND' if score >= 2 else 'AVVISAD'}")
+
+    if main.heuristic(article) != (score >= 2):
+        print("  VARNING: Diagnostiken skiljer sig från heuristic()")
 
 def audit():
     cutoff = (datetime.now(timezone.utc).date() - timedelta(days=100)).isoformat()
@@ -53,7 +106,9 @@ def audit():
                     print(f"[{reason}] {article.get('title', title)}")
                     print(f"  Date: {date or 'missing'}")
                     print(f"  URL: {url}")
-                    print(f"  Source: {article.get('source', source)}\n")
+                    print(f"  Source: {article.get('source', source)}")
+                    print_scoring(article)
+                    print()
                 except Exception as exc:
                     counts["errors"] += 1
                     print(f"[ERROR] {title} | {url} | {exc}")
