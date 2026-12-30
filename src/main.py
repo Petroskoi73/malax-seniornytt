@@ -383,6 +383,8 @@ def summarize(item):
                                 attempt + 1, len(AI_RETRY_DELAYS), delay)
                 time.sleep(delay)
                 continue
+            if response.status_code == 400:
+                logging.warning("Gemini HTTP 400: %s", response.text[:1500])
             response.raise_for_status()
             break
         except requests.RequestException as exc:
