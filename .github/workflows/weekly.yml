@@ -1,8 +1,10 @@
 name: Uppdatera Seniornytt
 
-# Denna version ska bara koras manuellt pa utvecklingsbranchen.
-# main behaller sin gamla workflow tills v4 ar testad.
+# Automatisk uppdatering varje måndag.
+# Manuell körning är fortfarande möjlig.
 on:
+  schedule:
+    - cron: '17 5 * * 1'
   workflow_dispatch:
 
 permissions:
