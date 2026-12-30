@@ -43,6 +43,64 @@ class ReferenceRuleTests(unittest.TestCase):
     def test_repeated_keyword_counts_only_once(self):
         self.assertFalse(main.heuristic(self.article("Information", "vård vård vård")))
 
+    def test_fpa_taxi_reference_candidate(self):
+        article = self.article("FPA-taxi")
+
+        self.assertTrue(
+            main.is_reference_candidate(article)
+        )
+
+    def test_patient_rights_reference_candidate(self):
+        article = self.article(
+            "Klientens och patientens rättigheter"
+        )
+
+        self.assertTrue(
+            main.is_reference_candidate(article)
+        )
+
+    def test_social_services_reference_candidate(self):
+        article = self.article("Socialvårdstjänster")
+
+        self.assertTrue(
+            main.is_reference_candidate(article)
+        )
+
+    def test_health_services_reference_candidate(self):
+        article = self.article(
+            "Hälso- och sjukvårdstjänster"
+        )
+
+        self.assertTrue(
+            main.is_reference_candidate(article)
+        )
+
+    def test_unrelated_article_not_reference(self):
+        article = self.article("Lediga jobb")
+
+        self.assertFalse(
+            main.is_reference_candidate(article)
+        )
+
+    def test_reflex_hunt_not_reference(self):
+        article = self.article("Reflexjakt i Pixne")
+
+        self.assertFalse(
+            main.is_reference_candidate(article)
+        )
+
+    def test_reference_title_case_insensitive(self):
+        article = self.article("  FPA-TAXI  ")
+
+        self.assertTrue(
+            main.is_reference_candidate(article)
+        )
+
+    def test_missing_title_not_reference(self):
+        self.assertFalse(
+            main.is_reference_candidate({})
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
