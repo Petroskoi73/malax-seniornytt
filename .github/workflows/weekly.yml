@@ -79,19 +79,19 @@ jobs:
         uses: actions/upload-pages-artifact@v4
         with:
           path: docs
-    deploy:
-      name: Publicera Seniornytt
-      needs: test-v4
-      if: github.ref == 'refs/heads/main'
-      runs-on: ubuntu-latest
+  deploy:
+    name: Publicera Seniornytt
+    needs: test-v4
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
 
-      permissions:
-        pages: write
-        id-token: write
+    permissions:
+      pages: write
+      id-token: write
 
-      environment:
-        name: github-pages
-        url: ${{ steps.deployment.outputs.page_url }}
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
 
     steps:
       - name: Publish website
