@@ -85,13 +85,13 @@ jobs:
       if: github.ref == 'refs/heads/main'
       runs-on: ubuntu-latest
 
-    permissions:
-      pages: write
-      id-token: write
+      permissions:
+        pages: write
+        id-token: write
 
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      environment:
+        name: github-pages
+        url: ${{ steps.deployment.outputs.page_url }}
 
     steps:
       - name: Publish website
