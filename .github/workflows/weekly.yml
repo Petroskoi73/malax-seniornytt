@@ -66,7 +66,7 @@ jobs:
       - name: Visa sammanfattning
         run: |
           echo "V4-testet ar klart. Kontrollera loggar och datafiler i v4-development."
-          echo "Ingen publicering till GitHub Pages har gjorts."
+          echo "Seniornytt v4-körning klar på ${GITHUB_REF_NAME}"
       - name: Save website preview
         if: github.fer == 'refs/heads/v4-development'
         uses: actions/upload-artifact@v4
