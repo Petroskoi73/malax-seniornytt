@@ -7,6 +7,8 @@ on:
 
 permissions:
   contents: write
+  pages: write
+  id-token: write
 
 concurrency:
   group: seniornytt-v4-data
@@ -14,9 +16,13 @@ concurrency:
 
 jobs:
   test-v4:
-    if: github.ref == 'refs/heads/v4-development'
+    if: |
+      github.ref == 'refs/heads/v4-development' ||
+      github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 35
+    environment:
+        name: github-pages
     steps:
       - name: Hamta projektet
         uses: actions/checkout@v4
@@ -46,7 +52,7 @@ jobs:
           AI_MAX_REQUESTS: '5'
         run: python -m src.main
 
-      - name: Spara JSON-historiken i v4-development
+      - name: Spara JSON-historiken
         shell: bash
         run: |
           git config user.name "github-actions[bot]"
@@ -56,7 +62,7 @@ jobs:
             echo "Inga dataandringar att spara."
           else
             git commit -m "Save Seniornytt v4 article history [skip ci]"
-            git push origin HEAD:v4-development
+            git push origin HEAD:"${GITHUB_REF_NAME}"
           fi
 
       - name: Visa sammanfattning
@@ -64,7 +70,20 @@ jobs:
           echo "V4-testet ar klart. Kontrollera loggar och datafiler i v4-development."
           echo "Ingen publicering till GitHub Pages har gjorts."
       - name: Save website preview
+        if: github.fer == 'refs/heads/v4-development'
         uses: actions/upload-artifact@v4
         with:
           name: seniornytt-v4-preview
           path: docs/index.html
+          
+      - name: Upload website to GitHub Pages
+        if: github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: docs
+
+      - name: Publish website
+        if: github.ref == 'refs/heads/main'
+        id: deploy
+        uses: actions/deploy-pages@v4
+      
